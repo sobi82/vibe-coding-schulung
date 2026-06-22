@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}{{ current_lesson.title }} — {{ course.title }}{% endblock %}
+{% block body_class %}player-page{% endblock %}
+
+{% block body %}
+<!-- TOP BAR -->
+<div class="player-topbar">
+  <a href="{{ url_for('index') }}" class="topbar-logo">
+    <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="#1565C0"/><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="Inter,sans-serif">VC</text></svg>
+  </a>
+  <div class="topbar-course-title">{{ course.title }}</div>
+  <div class="topbar-progress">
+    <span id="progress-label">0 / {{ total_lessons }} abgeschlossen</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width: 0%"></div>
+    </div>
+  </div>
+  <div class="topbar-user-menu">
+    <button class="topbar-user-btn" onclick="toggleUserMenu()">
+      <span class="nav-user-avatar">{{ user.username[0].upper() if user else '?' }}</span>
+      <span class="nav-user-chevron" style="color:#8a9bbf">▾</span>
+    </button>
+    <div class="nav-user-dropdown nav-user-dropdown--dark" id="user-dropdown">
+      <div class="nav-user-info">
+        <strong>{{ user.username if user else '' }}</strong>
+        <span>{{ user.email if user else '' }}</span>
+      </div>
+      {% if user and user.role == 'admin' %}
+      <a href="{{ url_for('admin') }}" class="nav-user-link">Admin-Panel</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="nav-user-logout">Abmelden</a>
+    </div>
+  </div>
+</div>
+
+<div class="player-layout">
+  <!-- SIDEBAR -->
+  <aside class="player-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Sidebar schließen">☰</button>
+      <span>Kursinhalt</span>
+    </div>
+    <div class="sidebar-scroll">
+      {% for section in course.sections %}
+      <div class="sidebar-section {% if section.id == current_section.id %}sidebar-section--active{% endif %}">
+        <div class="sidebar-section-title" onclick="toggleSidebarSection('ss-{{ section.id }}')" style="border-left: 3px solid {{ section.color }}">
+          <span class="ss-num" style="background: {{ section.color }}">{{ section.number }}</span>
+          <span class="ss-title">{{ section.title }}</span>
+          <span class="ss-chevron">{% if section.id == current_section.id %}▴{% else %}▾{% endif %}</span>
+        </div>
+        <div class="sidebar-section-lessons {% if section.id == current_section.id %}open{% endif %}" id="ss-{{ section.id }}">
+          {% for lesson in section.lessons %}
+          <a href="{{ url_for('course_player', lesson_id=lesson.id) }}"
+             class="sidebar-lesson {% if lesson.id == current_lesson.id %}sidebar-lesson--active{% endif %}"
+             data-lesson-id="{{ lesson.id }}">
+            <span class="sl-check" id="check-{{ lesson.id }}">
+              {% if lesson.type == 'video' %}▶{% elif lesson.type == 'exercise' %}💻{% elif lesson.type == 'project' %}🏗️{% else %}🎓{% endif %}
+            </span>
+            <div class="sl-info">
+              <span class="sl-title">{{ lesson.title }}</span>
+              <span class="sl-duration">{{ lesson.duration }}</span>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="player-main" id="player-main">
+    <!-- VIDEO AREA -->
+    {% if current_lesson.video_url %}
+    {# External URL (SharePoint, CDN, …) → iFrame embed #}
+    <div class="video-wrapper" id="video-wrapper">
+      <div class="video-container video-container--iframe" id="video-container">
+        <iframe id="lesson-video"
+                src="{{ current_lesson.video_url }}"
+                allowfullscreen
+                allow="autoplay; fullscreen"
+                frameborder="0"
+                style="width:100%;height:100%;border:none;display:block">
+        </iframe>
+      </div>
+    </div>
+    {% elif current_lesson.video_file %}
+    {# Local file served from Railway volume → HTML5 video #}
+    <div class="video-wrapper" id="video-wrapper">
+      <div class="video-container" id="video-container">
+        <video id="lesson-video"
+               controls
+               preload="metadata"
+               playsinline
+               data-video-file="{{ current_lesson.video_file }}">
+          <source src="{{ url_for('serve_video', filename=current_lesson.video_file) }}" type="video/mp4" />
+          Ihr Browser unterstützt kein HTML5-Video.
+        </video>
+        <div class="video-placeholder" id="video-placeholder">
+          <div class="placeholder-inner">
+            <div class="placeholder-icon">
+              {% if current_lesson.type == 'exercise' %}💻
+              {% elif current_lesson.type == 'project' %}🏗️
+              {% elif current_lesson.type == 'ceremony' %}🎓
+              {% else %}▶{% endif %}
+            </div>
+            <h3>{{ current_lesson.title }}</h3>
+            <p>{{ current_lesson.time_slot }}</p>
+            <p class="placeholder-hint">Video wird geladen sobald es auf dem Server verfügbar ist.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- LESSON CONTENT -->
+    <div class="lesson-content">
+      <div class="lesson-content-inner">
+        <!-- Breadcrumb -->
+        <div class="lesson-breadcrumb">
+          <a href="{{ url_for('index') }}">Kursübersicht</a>
+          <span>›</span>
+          <span>{{ current_section.title }}</span>
+        </div>
+
+        <!-- Time slot badge -->
+        <div class="lesson-timeslot-badge" style="border-color: {{ current_section.color }}; color: {{ current_section.color }}">
+          {{ current_lesson.time_slot }}
+        </div>
+
+        <!-- Title -->
+        <h1 class="lesson-title-main">{{ current_lesson.title }}</h1>
+
+        <!-- Description -->
+        <p class="lesson-description">{{ current_lesson.description }}</p>
+
+        <!-- Content -->
+        <div class="lesson-text-content">
+          {{ current_lesson.content | replace('\n', '<br>') | safe }}
+        </div>
+
+        <!-- Documents -->
+        {% if documents or is_admin %}
+        <div class="lesson-docs">
+          <div class="lesson-docs-header">
+            <span class="lesson-docs-title">📎 Unterlagen & Übungsaufgaben</span>
+            {% if is_admin %}
+            <button class="btn-sm btn-sm--neutral" onclick="toggleDocUpload()">+ Dokument hochladen</button>
+            {% endif %}
+          </div>
+
+          {% if is_admin %}
+          <form method="POST" action="{{ url_for('upload_document') }}"
+                enctype="multipart/form-data" id="doc-upload-form"
+                class="doc-upload-form" style="display:none">
+            <input type="hidden" name="lesson_id" value="{{ current_lesson.id }}" />
+            <label class="doc-upload-label">
+              <input type="file" name="documents" multiple
+                     accept=".pdf,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.txt,.zip,.png,.jpg,.jpeg"
+                     onchange="updateDocLabel(this)" />
+              <span id="doc-label-text">Dateien auswählen (PDF, Word, Excel, PPT…)</span>
+            </label>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button type="submit" class="btn-sm btn-sm--primary">Hochladen</button>
+              <button type="button" class="btn-sm btn-sm--neutral" onclick="toggleDocUpload()">Abbrechen</button>
+            </div>
+          </form>
+          {% endif %}
+
+          {% if documents %}
+          <div class="doc-list">
+            {% for doc in documents %}
+            <div class="doc-item">
+              <span class="doc-icon">{{ '📄' if doc.original_name.endswith(('.pdf',)) else '📝' if doc.original_name.endswith(('.docx','.doc')) else '📊' if doc.original_name.endswith(('.xlsx','.xls')) else '📽️' if doc.original_name.endswith(('.pptx','.ppt')) else '📎' }}</span>
+              <div class="doc-info">
+                <a href="{{ url_for('download_document', doc_id=doc.id) }}" class="doc-name" download>
+                  {{ doc.original_name }}
+                </a>
+                <span class="doc-size">{{ (doc.size_bytes / 1024) | round(1) }} KB</span>
+              </div>
+              <a href="{{ url_for('download_document', doc_id=doc.id) }}" class="btn-sm btn-sm--neutral" download>⬇ Download</a>
+              {% if is_admin %}
+              <form method="POST" action="{{ url_for('delete_document', doc_id=doc.id) }}" style="display:inline">
+                <button type="submit" class="btn-sm btn-sm--danger"
+                        onclick="return confirm('{{ doc.original_name }} löschen?')">🗑</button>
+              </form>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="doc-empty">Noch keine Unterlagen hochgeladen.</p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Navigation buttons -->
+        <div class="lesson-nav-buttons">
+          {% set nav = namespace(prev_lesson=None, next_lesson=None, found=false) %}
+          {% for section in course.sections %}
+            {% for lesson in section.lessons %}
+              {% if nav.found and nav.next_lesson is none %}
+                {% set nav.next_lesson = lesson %}
+              {% endif %}
+              {% if lesson.id == current_lesson.id %}
+                {% set nav.found = true %}
+              {% endif %}
+              {% if not nav.found %}
+                {% set nav.prev_lesson = lesson %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+
+          <div class="nav-btn-left">
+            {% if nav.prev_lesson %}
+            <a href="{{ url_for('course_player', lesson_id=nav.prev_lesson.id) }}" class="btn-lesson-nav btn-prev">
+              ← {{ nav.prev_lesson.title }}
+            </a>
+            {% endif %}
+          </div>
+
+          <button class="btn-complete" id="btn-complete" onclick="markComplete('{{ current_lesson.id }}')">
+            <span id="complete-icon">○</span>
+            <span id="complete-text">Als abgeschlossen markieren</span>
+          </button>
+
+          <div class="nav-btn-right">
+            {% if nav.next_lesson %}
+            <a href="{{ url_for('course_player', lesson_id=nav.next_lesson.id) }}" class="btn-lesson-nav btn-next" id="btn-next">
+              {{ nav.next_lesson.title }} →
+            </a>
+            {% else %}
+            <span class="btn-lesson-nav btn-next btn-next--disabled">Kurs abgeschlossen 🎓</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Sidebar collapsed toggle -->
+<button class="sidebar-open-btn" id="sidebar-open-btn" onclick="toggleSidebar()" title="Sidebar öffnen" style="display:none">☰</button>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleUserMenu() {
+  document.getElementById('user-dropdown').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const menu = document.querySelector('.topbar-user-menu');
+  if (menu && !menu.contains(e.target)) {
+    document.getElementById('user-dropdown')?.classList.remove('open');
+  }
+});
+
+const CURRENT_LESSON_ID = "{{ current_lesson.id }}";
+const TOTAL_LESSONS = {{ total_lessons }};
+const VIDEO_FILE = "{{ current_lesson.video_file }}";
+const VIDEO_URL = "{{ current_lesson.video_url | default('') }}";
+
+// Server-side progress (per user, stored in DB)
+let progressData = {};
+
+async function checkVideo() {
+  // iFrame (SharePoint/CDN): always visible, no check needed
+  if (VIDEO_URL) return;
+  // Local video element: check server availability
+  const video = document.getElementById('lesson-video');
+  const placeholder = document.getElementById('video-placeholder');
+  if (!video || !placeholder || !VIDEO_FILE) return;
+  try {
+    const res = await fetch('/api/video-status/' + VIDEO_FILE);
+    const data = await res.json();
+    if (data.available) {
+      video.style.display = 'block';
+      placeholder.style.display = 'none';
+    } else {
+      video.style.display = 'none';
+      placeholder.style.display = 'flex';
+    }
+  } catch(e) {
+    video.style.display = 'none';
+    placeholder.style.display = 'flex';
+  }
+}
+
+async function loadProgress() {
+  try {
+    const res = await fetch('/api/progress');
+    progressData = await res.json();
+  } catch(e) {
+    progressData = {};
+  }
+  renderProgress();
+}
+
+function renderProgress() {
+  const completed = Object.values(progressData).filter(Boolean).length;
+  const pct = Math.round((completed / TOTAL_LESSONS) * 100);
+  const bar = document.getElementById('progress-bar');
+  const label = document.getElementById('progress-label');
+  if (bar) bar.style.width = pct + '%';
+  if (label) label.textContent = completed + ' / ' + TOTAL_LESSONS + ' abgeschlossen';
+
+  document.querySelectorAll('.sidebar-lesson').forEach(link => {
+    const id = link.dataset.lessonId;
+    const check = document.getElementById('check-' + id);
+    if (progressData[id]) {
+      if (check) { check.textContent = '✓'; check.classList.add('completed'); }
+      link.classList.add('sidebar-lesson--done');
+    } else {
+      if (check) { check.classList.remove('completed'); }
+      link.classList.remove('sidebar-lesson--done');
+    }
+  });
+
+  const btn  = document.getElementById('btn-complete');
+  const icon = document.getElementById('complete-icon');
+  const text = document.getElementById('complete-text');
+  if (progressData[CURRENT_LESSON_ID]) {
+    btn?.classList.add('btn-complete--done');
+    if (icon) icon.textContent = '✓';
+    if (text) text.textContent = 'Als nicht abgeschlossen markieren';
+  } else {
+    btn?.classList.remove('btn-complete--done');
+    if (icon) icon.textContent = '○';
+    if (text) text.textContent = 'Als abgeschlossen markieren';
+  }
+}
+
+async function markComplete(lessonId) {
+  const btn = document.getElementById('btn-complete');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/progress/' + lessonId, { method: 'POST' });
+    const data = await res.json();
+    progressData[lessonId] = data.completed;
+    renderProgress();
+    // Auto-advance only when marking complete (not when undoing)
+    if (data.completed) {
+      const nextBtn = document.getElementById('btn-next');
+      if (nextBtn?.href) {
+        setTimeout(() => { window.location.href = nextBtn.href; }, 700);
+        return;
+      }
+    }
+  } catch(e) {
+    console.error('Progress update failed', e);
+  }
+  if (btn) btn.disabled = false;
+}
+
+function toggleDocUpload() {
+  const form = document.getElementById('doc-upload-form');
+  if (form) form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+function updateDocLabel(input) {
+  const label = document.getElementById('doc-label-text');
+  if (label) {
+    label.textContent = input.files.length === 1
+      ? input.files[0].name
+      : input.files.length + ' Dateien ausgewählt';
+  }
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const main = document.getElementById('player-main');
+  const openBtn = document.getElementById('sidebar-open-btn');
+  const isHidden = sidebar.classList.contains('sidebar--hidden');
+  sidebar.classList.toggle('sidebar--hidden', !isHidden);
+  main.classList.toggle('main--full', !isHidden);
+  openBtn.style.display = isHidden ? 'none' : 'flex';
+}
+
+function toggleSidebarSection(id) {
+  const body = document.getElementById(id);
+  if (!body) return;
+  body.classList.toggle('open');
+  const chevron = body.previousElementSibling.querySelector('.ss-chevron');
+  if (chevron) chevron.textContent = body.classList.contains('open') ? '▴' : '▾';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkVideo();
+  loadProgress();
+});
+</script>
+{% endblock %}

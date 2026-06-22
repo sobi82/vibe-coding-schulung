@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Registrieren — Vibe Coding Crash-Kurs{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="44" height="44" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#1565C0"/><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="Inter,sans-serif">VC</text></svg>
+      <span>Coding 2.0</span>
+    </div>
+
+    <h2 class="auth-title">Konto erstellen</h2>
+    <p class="auth-sub">Sie wurden eingeladen, dem Kurs beizutreten.</p>
+
+    {% if error %}
+    <div class="auth-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" class="auth-form">
+      <div class="form-group">
+        <label for="username">Benutzername</label>
+        <input type="text" id="username" name="username" required autofocus
+               placeholder="vorname.nachname"
+               value="{{ request.form.get('username', '') }}" />
+      </div>
+      <div class="form-group">
+        <label for="email">E-Mail-Adresse</label>
+        <input type="email" id="email" name="email" required
+               placeholder="name@email.de"
+               value="{{ request.form.get('email', '') }}" />
+      </div>
+      <div class="form-group">
+        <label for="password">Passwort <span class="label-hint">(min. 8 Zeichen)</span></label>
+        <input type="password" id="password" name="password" required
+               placeholder="••••••••" minlength="8" />
+      </div>
+      <div class="form-group">
+        <label for="password2">Passwort bestätigen</label>
+        <input type="password" id="password2" name="password2" required
+               placeholder="••••••••" minlength="8" />
+      </div>
+      <button type="submit" class="btn-auth-primary">Konto erstellen & starten</button>
+    </form>
+
+    <p class="auth-footer">
+      Bereits registriert? <a href="{{ url_for('login') }}">Anmelden</a>
+    </p>
+  </div>
+
+  <div class="auth-visual">
+    <div class="auth-visual-inner">
+      <div class="auth-badge">Willkommen!</div>
+      <h3>Du startest jetzt mit<br>Vibe Coding</h3>
+      <p>4 Module · 1 Tag · Deine erste eigene Web-App</p>
+      <div class="auth-features">
+        <div class="auth-feature">🤖 Claude.ai & Artifacts</div>
+        <div class="auth-feature">🚀 Railway Deployment</div>
+        <div class="auth-feature">💬 Prompt Engineering</div>
+        <div class="auth-feature">🛠️ Eigenes Projekt bauen</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

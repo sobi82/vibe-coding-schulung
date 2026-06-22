@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Videos verwalten — Admin{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+
+  <header class="admin-topbar">
+    <div class="admin-topbar-left">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="#1565C0"/><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="Inter,sans-serif">VC</text></svg>
+      <span class="admin-topbar-title">Admin · Videos verwalten</span>
+    </div>
+    <div class="admin-topbar-right">
+      <a href="{{ url_for('admin') }}" class="admin-nav-link">← Benutzerverwaltung</a>
+      <a href="{{ url_for('index') }}" class="admin-nav-link">Zum Kurs</a>
+      <a href="{{ url_for('logout') }}" class="admin-nav-link admin-nav-link--logout">Abmelden</a>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+      <div class="flash flash--{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- STATS -->
+    <div class="admin-stats" style="grid-template-columns: repeat(3,1fr)">
+      <div class="admin-stat">
+        <span class="admin-stat-value">{{ videos | length }}</span>
+        <span class="admin-stat-label">Hochgeladen</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-value" style="color:{% if missing %}#ef4444{% else %}#4CAF50{% endif %}">{{ missing | length }}</span>
+        <span class="admin-stat-label">Fehlend</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-value">{{ expected | length }}</span>
+        <span class="admin-stat-label">Erwartet (Kurs)</span>
+      </div>
+    </div>
+
+    <div class="admin-grid" style="grid-template-columns: 1fr 380px">
+
+      <!-- UPLOAD SECTION -->
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2>📤 Videos hochladen</h2>
+        </div>
+        <div class="upload-area" id="upload-area">
+          <form method="POST" action="{{ url_for('upload_video') }}"
+                enctype="multipart/form-data" id="upload-form">
+            <div class="dropzone" id="dropzone"
+                 ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+              <div class="dropzone-inner" id="dropzone-inner">
+                <div class="dropzone-icon">🎬</div>
+                <p class="dropzone-title">Dateien hierher ziehen</p>
+                <p class="dropzone-sub">oder</p>
+                <label class="btn-sm btn-sm--primary" style="cursor:pointer;padding:8px 18px;font-size:13px">
+                  Dateien auswählen
+                  <input type="file" name="videos" id="file-input"
+                         accept=".mp4,.mov,.webm,.avi,.mkv" multiple
+                         style="display:none" onchange="onFileSelect(this)" />
+                </label>
+                <p class="dropzone-hint">MP4, MOV, WebM, AVI, MKV</p>
+              </div>
+              <div class="file-preview" id="file-preview" style="display:none"></div>
+            </div>
+            <div class="upload-actions" id="upload-actions" style="display:none">
+              <button type="submit" class="btn-sm btn-sm--primary" style="padding:10px 24px;font-size:14px" id="upload-btn">
+                ⬆ Hochladen
+              </button>
+              <button type="button" class="btn-sm btn-sm--neutral" onclick="clearFiles()">Abbrechen</button>
+            </div>
+          </form>
+          <!-- Progress overlay -->
+          <div class="upload-progress" id="upload-progress" style="display:none">
+            <div class="upload-progress-inner">
+              <div class="upload-spinner"></div>
+              <p>Wird hochgeladen… bitte warten.</p>
+              <p class="upload-progress-hint">Bei großen Dateien kann dies einige Minuten dauern.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uploaded files table -->
+        <div class="admin-section-header" style="border-top:1px solid #e8edf5;margin-top:0">
+          <h2>Hochgeladene Videos</h2>
+        </div>
+        {% if videos %}
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Dateiname</th><th>Größe</th><th>Im Kurs?</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for v in videos %}
+              <tr>
+                <td style="font-family:monospace;font-size:13px">{{ v.name }}</td>
+                <td>{{ v.size_mb }} MB</td>
+                <td>
+                  {% if v.name in expected %}
+                  <span class="status-pill status-pill--active">✓ Ja</span>
+                  {% else %}
+                  <span class="status-pill status-pill--inactive">Unbekannt</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('delete_video', filename=v.name) }}">
+                    <button type="submit" class="btn-sm btn-sm--danger"
+                            onclick="return confirm('{{ v.name }} wirklich löschen?')">🗑 Löschen</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p style="padding:24px;color:#9aa5c0;font-size:13px">Noch keine Videos hochgeladen.</p>
+        {% endif %}
+      </section>
+
+      <!-- MISSING VIDEOS -->
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2>Erwartete Dateinamen</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-direction:column;gap:8px">
+          <p style="font-size:12px;color:#9aa5c0;margin-bottom:4px">
+            Diese Dateinamen werden vom Kurs erwartet. Benennen Sie Ihre Videos entsprechend.
+          </p>
+          {% for name in expected %}
+          {% set uploaded = videos | selectattr('name', 'equalto', name) | list %}
+          <div class="expected-row {% if uploaded %}expected-row--ok{% else %}expected-row--missing{% endif %}">
+            <span class="expected-icon">{{ '✓' if uploaded else '○' }}</span>
+            <span class="expected-name">{{ name }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedFiles = [];
+
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.add('dropzone--active');
+}
+function onDragLeave(e) {
+  document.getElementById('dropzone').classList.remove('dropzone--active');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('dropzone--active');
+  const dt = new DataTransfer();
+  Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+  const input = document.getElementById('file-input');
+  input.files = dt.files;
+  showPreview(Array.from(dt.files));
+}
+function onFileSelect(input) {
+  showPreview(Array.from(input.files));
+}
+function showPreview(files) {
+  selectedFiles = files;
+  const preview = document.getElementById('file-preview');
+  const inner = document.getElementById('dropzone-inner');
+  const actions = document.getElementById('upload-actions');
+  if (!files.length) return;
+  inner.style.display = 'none';
+  preview.style.display = 'block';
+  actions.style.display = 'flex';
+  preview.innerHTML = files.map(f =>
+    `<div class="preview-item">
+       <span class="preview-icon">🎬</span>
+       <div class="preview-info">
+         <span class="preview-name">${f.name}</span>
+         <span class="preview-size">${(f.size/1048576).toFixed(1)} MB</span>
+       </div>
+     </div>`
+  ).join('');
+}
+function clearFiles() {
+  document.getElementById('file-input').value = '';
+  document.getElementById('file-preview').style.display = 'none';
+  document.getElementById('dropzone-inner').style.display = 'flex';
+  document.getElementById('upload-actions').style.display = 'none';
+  selectedFiles = [];
+}
+document.getElementById('upload-form').addEventListener('submit', function() {
+  document.getElementById('upload-progress').style.display = 'flex';
+  document.getElementById('upload-btn').disabled = true;
+});
+</script>
+{% endblock %}

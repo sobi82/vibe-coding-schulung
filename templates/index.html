@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Vibe Coding Crash-Kurs — Coding 2.0{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block body %}
+<header class="top-nav">
+  <div class="nav-logo">
+    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="#1565C0"/>
+      <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="Inter,sans-serif">VC</text>
+    </svg>
+    <span class="nav-brand">Coding 2.0</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#lehrplan">Lehrplan</a>
+    <a href="#zielgruppe">Zielgruppe</a>
+    <a href="#voraussetzungen">Voraussetzungen</a>
+    {% if user and user.role == 'admin' %}
+    <a href="{{ url_for('admin') }}">Admin</a>
+    {% endif %}
+    <a href="{{ url_for('course_player') }}" class="btn-nav-cta">Zum Kurs</a>
+    <div class="nav-user-menu">
+      <button class="nav-user-btn" onclick="toggleUserMenu()">
+        <span class="nav-user-avatar">{{ user.username[0].upper() if user else '?' }}</span>
+        <span class="nav-user-name">{{ user.username if user else '' }}</span>
+        <span class="nav-user-chevron">▾</span>
+      </button>
+      <div class="nav-user-dropdown" id="user-dropdown">
+        <div class="nav-user-info">
+          <strong>{{ user.username if user else '' }}</strong>
+          <span>{{ user.email if user else '' }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="nav-user-logout">Abmelden</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">4-Stunden Crash-Kurs · Coding 2.0 UG</div>
+    <h1 class="hero-title">{{ course.title }}</h1>
+    <p class="hero-subtitle">{{ course.subtitle }}</p>
+    <p class="hero-desc">{{ course.hero_description }}</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('course_player') }}" class="btn-primary">Jetzt starten →</a>
+      <a href="#lehrplan" class="btn-secondary">Lehrplan ansehen</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-value">4</span>
+        <span class="stat-label">Module</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">4 Std.</span>
+        <span class="stat-label">Kurs­dauer</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ total_lessons }}</span>
+        <span class="stat-label">Lektionen</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">0</span>
+        <span class="stat-label">Code­kenntnisse nötig</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-stack">
+      {% for h in course.highlights %}
+      <div class="hero-card">
+        <span class="hero-card-icon">{{ h.icon }}</span>
+        <span class="hero-card-text">{{ h.text }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section class="section-highlights">
+  <div class="container">
+    <div class="tools-grid">
+      <div class="tool-chip tool-chip--ai"><span>🤖</span> Claude.ai</div>
+      <div class="tool-chip tool-chip--ai"><span>💬</span> ChatGPT</div>
+      <div class="tool-chip"><span>🎨</span> AI Artifacts</div>
+      <div class="tool-chip"><span>🐙</span> GitHub Pages</div>
+      <div class="tool-chip"><span>🚂</span> Railway</div>
+      <div class="tool-chip"><span>🐳</span> Docker</div>
+      <div class="tool-chip"><span>💬</span> Prompt Engineering</div>
+    </div>
+  </div>
+</section>
+
+<!-- LEHRPLAN -->
+<section class="section-curriculum" id="lehrplan">
+  <div class="container">
+    <div class="section-header">
+      <h2>Detaillierter Lehrplan</h2>
+      <p>{{ course.duration }} · 4 Stunden, 4 Module, 1 eigene App</p>
+    </div>
+    <div class="schedule-banner">
+      <div class="schedule-col">
+        <strong>Vormittag</strong>
+        <span>09:00–09:45 Modul 1: Was ist Vibe Coding?</span>
+        <span>09:45–10:45 Modul 2: Claude.ai & Artifacts</span>
+        <span>☕ Pause 10:45–11:00</span>
+      </div>
+      <div class="schedule-col">
+        <strong>Nachmittag</strong>
+        <span>11:00–12:00 Modul 3: Deployment & Teilen</span>
+        <span>12:00–13:00 Modul 4: Eigenes Projekt bauen</span>
+      </div>
+    </div>
+    <div class="curriculum-list">
+      {% for section in course.sections %}
+      <div class="curriculum-section" data-section="{{ section.id }}">
+        <div class="curriculum-section-header" onclick="toggleSection('{{ section.id }}')">
+          <div class="section-num" style="background: {{ section.color }}">{{ section.number }}</div>
+          <div class="section-info">
+            <h3>{{ section.title }}</h3>
+            <span>{{ section.lessons | length }} Lektionen</span>
+          </div>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="curriculum-section-body" id="body-{{ section.id }}">
+          {% for lesson in section.lessons %}
+          <a href="{{ url_for('course_player', lesson_id=lesson.id) }}" class="curriculum-lesson">
+            <span class="lesson-type-icon">
+              {% if lesson.type == 'video' %}🎬
+              {% elif lesson.type == 'exercise' %}💻
+              {% elif lesson.type == 'project' %}🏗️
+              {% else %}🎓{% endif %}
+            </span>
+            <div class="lesson-meta">
+              <span class="lesson-title">{{ lesson.title }}</span>
+              <span class="lesson-time-slot">{{ lesson.time_slot }}</span>
+            </div>
+            <span class="lesson-duration">{{ lesson.duration }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ZIELGRUPPE -->
+<section class="section-target" id="zielgruppe">
+  <div class="container">
+    <div class="section-header">
+      <h2>Für wen ist dieser Kurs?</h2>
+    </div>
+    <div class="target-grid">
+      <div class="target-card">
+        <span class="target-icon">💡</span>
+        <h4>Gründer & Selbstständige</h4>
+        <p>Eigene Tools, Landingpages und kleine Apps ohne Entwickler bauen</p>
+      </div>
+      <div class="target-card">
+        <span class="target-icon">📊</span>
+        <h4>Nicht-Techniker im Job</h4>
+        <p>Ideen umsetzen, ohne auf eine IT-Abteilung warten zu müssen</p>
+      </div>
+      <div class="target-card">
+        <span class="target-icon">🎓</span>
+        <h4>Neugierige & Lernende</h4>
+        <p>KI-Tools wirklich verstehen und produktiv einsetzen</p>
+      </div>
+      <div class="target-card">
+        <span class="target-icon">🚀</span>
+        <h4>Prototypen-Bauer</h4>
+        <p>Von der Idee zum klickbaren Prototyp in wenigen Stunden</p>
+      </div>
+    </div>
+    <div class="career-paths">
+      <h3>Nach dem Kurs kannst du:</h3>
+      <div class="career-chips">
+        <span class="career-chip">✓ Web-Apps mit Claude.ai erstellen</span>
+        <span class="career-chip">✓ Gute Prompts schreiben</span>
+        <span class="career-chip">✓ Apps auf Railway deployen</span>
+        <span class="career-chip">✓ Fehler mit KI-Hilfe beheben</span>
+        <span class="career-chip">✓ Eigene Projekte iterativ entwickeln</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VORAUSSETZUNGEN -->
+<section class="section-requirements" id="voraussetzungen">
+  <div class="container">
+    <div class="section-header">
+      <h2>Was du brauchst</h2>
+    </div>
+    <div class="req-grid">
+      <div class="req-group">
+        <h4>💻 Technisch</h4>
+        <ul>
+          <li>Computer oder Laptop (Mac, Windows oder Linux)</li>
+          <li>Moderner Browser (Chrome empfohlen)</li>
+          <li>Internetverbindung</li>
+          <li>Kostenloses Konto auf claude.ai</li>
+          <li>Kostenloses Konto auf github.com</li>
+        </ul>
+      </div>
+      <div class="req-group">
+        <h4>📚 Kenntnisse</h4>
+        <ul>
+          <li>Grundlegende PC-Kenntnisse reichen aus</li>
+          <li>Kein Programmier-Vorwissen nötig</li>
+          <li>Deutsch oder Englisch</li>
+        </ul>
+      </div>
+      <div class="req-group">
+        <h4>🙋 Mindset</h4>
+        <ul>
+          <li>Neugier & Experimentierfreude</li>
+          <li>Bereitschaft, Fehler als Lernchance zu sehen</li>
+          <li>Eine eigene Idee für eine Mini-App (optional)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-box info-box--yellow">
+      <strong>Kein Code-Wissen nötig:</strong> Du lernst, wie du der KI sagst, was sie bauen soll — nicht wie man selbst programmiert.
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section-cta">
+  <div class="container">
+    <h2>Bereit loszulegen?</h2>
+    <p>Starte direkt mit der Kursaufzeichnung und baue deine erste App.</p>
+    <a href="{{ url_for('course_player') }}" class="btn-primary btn-large">Kurs starten →</a>
+    <div class="cta-meta">
+      <span>🤖 Claude.ai & Artifacts</span>
+      <span>·</span>
+      <span>🚀 Railway Deployment</span>
+      <span>·</span>
+      <span>🛠️ Hands-on Übungen</span>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 Coding 2.0 UG (haftungsbeschränkt) · <a href="https://www.coding-2-0.de" style="color:inherit">coding-2-0.de</a></p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleUserMenu() {
+  document.getElementById('user-dropdown').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const menu = document.querySelector('.nav-user-menu');
+  if (menu && !menu.contains(e.target)) {
+    document.getElementById('user-dropdown')?.classList.remove('open');
+  }
+});
+function toggleSection(id) {
+  const body = document.getElementById('body-' + id);
+  const header = body.previousElementSibling;
+  const chevron = header.querySelector('.section-chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.textContent = isOpen ? '▾' : '▴';
+}
+// Open first section by default
+document.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('.curriculum-section-body');
+  if (first) { first.classList.add('open'); }
+  const firstChevron = document.querySelector('.section-chevron');
+  if (firstChevron) firstChevron.textContent = '▴';
+});
+</script>
+{% endblock %}

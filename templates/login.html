@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Anmelden — Vibe Coding Crash-Kurs{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="44" height="44" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#1565C0"/><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="Inter,sans-serif">VC</text></svg>
+      <span>Coding 2.0</span>
+    </div>
+
+    {% if invite_invalid %}
+      <h2 class="auth-title">Link ungültig</h2>
+      <p class="auth-sub">Dieser Einladungslink ist abgelaufen oder wurde bereits verwendet. Bitte wenden Sie sich an Ihren Kursanbieter.</p>
+      <a href="{{ url_for('login') }}" class="btn-auth-primary" style="display:block;text-align:center;margin-top:24px;">Zur Anmeldung</a>
+    {% else %}
+      <h2 class="auth-title">Anmelden</h2>
+      <p class="auth-sub">Vibe Coding Crash-Kurs</p>
+
+      {% if error %}
+      <div class="auth-error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="username">Benutzername oder E-Mail</label>
+          <input type="text" id="username" name="username" required autofocus
+                 placeholder="benutzername oder name@email.de"
+                 value="{{ request.form.get('username', '') }}" />
+        </div>
+        <div class="form-group">
+          <label for="password">Passwort</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-auth-primary">Anmelden</button>
+      </form>
+
+      <p class="auth-footer">
+        Noch kein Konto? Sie benötigen einen Einladungslink von Coding 2.0.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="auth-visual">
+    <div class="auth-visual-inner">
+      <div class="auth-badge">4-Stunden Crash-Kurs</div>
+      <h3>Vibe Coding —<br>Software ohne Code</h3>
+      <p>Du beschreibst, was du willst — die KI schreibt den Code. 4 Module · 1 Tag · 1 eigene App</p>
+      <div class="auth-features">
+        <div class="auth-feature">🤖 Claude.ai & Artifacts</div>
+        <div class="auth-feature">🚀 Railway Deployment</div>
+        <div class="auth-feature">💬 Prompt Engineering</div>
+        <div class="auth-feature">🛠️ Eigenes Projekt bauen</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

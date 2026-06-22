@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Admin — Benutzerverwaltung{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+
+  <!-- TOPBAR -->
+  <header class="admin-topbar">
+    <div class="admin-topbar-left">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="8" fill="#1565C0"/><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="Inter,sans-serif">VC</text></svg>
+      <span class="admin-topbar-title">Admin · Benutzerverwaltung</span>
+    </div>
+    <div class="admin-topbar-right">
+      <a href="{{ url_for('admin_videos') }}" class="admin-nav-link">🎬 Videos</a>
+      <a href="{{ url_for('index') }}" class="admin-nav-link">← Zum Kurs</a>
+      <a href="{{ url_for('logout') }}" class="admin-nav-link admin-nav-link--logout">Abmelden</a>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+      <div class="flash flash--{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- STATS ROW -->
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <span class="admin-stat-value">{{ users | length }}</span>
+        <span class="admin-stat-label">Benutzer gesamt</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-value">{{ users | selectattr('active', 'equalto', 1) | list | length }}</span>
+        <span class="admin-stat-label">Aktiv</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-value">{{ invites | selectattr('used', 'equalto', 0) | list | length }}</span>
+        <span class="admin-stat-label">Offene Einladungen</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat-value">{{ total_lessons }}</span>
+        <span class="admin-stat-label">Kurs-Lektionen</span>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+
+      <!-- USERS TABLE -->
+      <section class="admin-section admin-section--wide">
+        <div class="admin-section-header">
+          <h2>Benutzer</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Benutzername</th>
+                <th>E-Mail</th>
+                <th>Rolle</th>
+                <th>Erstellt</th>
+                <th>Status</th>
+                <th>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr class="{% if not u.active %}row--inactive{% endif %}">
+                <td class="td-username">
+                  {{ u.username }}
+                  {% if u.role == 'admin' %}<span class="badge badge--admin">Admin</span>{% endif %}
+                </td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.role }}</td>
+                <td>{{ u.created }}</td>
+                <td>
+                  <span class="status-pill {% if u.active %}status-pill--active{% else %}status-pill--inactive{% endif %}">
+                    {{ 'Aktiv' if u.active else 'Gesperrt' }}
+                  </span>
+                </td>
+                <td class="td-actions">
+                  <!-- Toggle active -->
+                  <form method="POST" action="{{ url_for('toggle_user', user_id=u.id) }}" style="display:inline">
+                    <button type="submit" class="btn-sm {% if u.active %}btn-sm--warn{% else %}btn-sm--success{% endif %}"
+                            onclick="return confirm('Benutzer {{ u.username }} {{ 'sperren' if u.active else 'aktivieren' }}?')">
+                      {{ '🔒 Sperren' if u.active else '🔓 Aktivieren' }}
+                    </button>
+                  </form>
+                  <!-- Reset password -->
+                  <button class="btn-sm btn-sm--neutral"
+                          onclick="toggleReset('reset-{{ u.id }}')">🔑 PW</button>
+                  <form method="POST" action="{{ url_for('reset_password', user_id=u.id) }}"
+                        id="reset-{{ u.id }}" class="inline-reset" style="display:none">
+                    <input type="password" name="new_password" placeholder="Neues PW (min. 8)" minlength="8" required />
+                    <button type="submit" class="btn-sm btn-sm--primary">Setzen</button>
+                    <button type="button" class="btn-sm btn-sm--neutral" onclick="toggleReset('reset-{{ u.id }}')">✕</button>
+                  </form>
+                  <!-- Delete -->
+                  <form method="POST" action="{{ url_for('delete_user', user_id=u.id) }}" style="display:inline">
+                    <button type="submit" class="btn-sm btn-sm--danger"
+                            onclick="return confirm('Benutzer {{ u.username }} endgültig löschen?')">🗑</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="text-align:center;color:#9aa5c0;padding:24px">Noch keine Benutzer.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INVITE PANEL -->
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2>Einladungslinks</h2>
+        </div>
+
+        <!-- Create invite -->
+        <form method="POST" action="{{ url_for('create_invite') }}" class="invite-form">
+          <label>Gültigkeitsdauer</label>
+          <div class="invite-form-row">
+            <select name="days">
+              <option value="3">3 Tage</option>
+              <option value="7" selected>7 Tage</option>
+              <option value="14">14 Tage</option>
+              <option value="30">30 Tage</option>
+            </select>
+            <button type="submit" class="btn-sm btn-sm--primary">Link erstellen</button>
+          </div>
+        </form>
+
+        <!-- Invite list -->
+        <div class="invite-list">
+          {% for inv in invites %}
+          <div class="invite-item {% if inv.used or inv.expires < now %}invite-item--used{% endif %}">
+            <div class="invite-meta">
+              <span class="invite-status">
+                {% if inv.used %}✓ Verwendet{% elif inv.expires < now %}⏱ Abgelaufen{% else %}🟢 Offen{% endif %}
+              </span>
+              <span class="invite-expires">Läuft ab: {{ inv.expires }}</span>
+              <span class="invite-by">Erstellt von: {{ inv.creator }}</span>
+            </div>
+            {% if not inv.used and inv.expires >= now %}
+            <div class="invite-link-row">
+              <input type="text" readonly class="invite-link-input"
+                     value="{{ request.host_url }}register/{{ inv.token }}"
+                     onclick="this.select()" />
+              <button class="btn-sm btn-sm--neutral"
+                      onclick="copyLink(this, '{{ request.host_url }}register/{{ inv.token }}')">Kopieren</button>
+              <form method="POST" action="{{ url_for('revoke_invite', token=inv.token) }}" style="display:inline">
+                <button type="submit" class="btn-sm btn-sm--danger"
+                        onclick="return confirm('Link wirklich deaktivieren?')">✕</button>
+              </form>
+            </div>
+            {% endif %}
+          </div>
+          {% else %}
+          <p style="color:#9aa5c0;font-size:13px;padding:16px 0">Noch keine Links erstellt.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+    </div><!-- /admin-grid -->
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleReset(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+}
+function copyLink(btn, url) {
+  navigator.clipboard.writeText(url).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Kopiert';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+</script>
+{% endblock %}
