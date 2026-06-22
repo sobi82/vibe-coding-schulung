@@ -14,94 +14,21 @@
   ],
   "sections": [
     {
-      "id": "modul1",
+      "id": "kurs",
       "number": 1,
-      "title": "Modul 1: Was ist Vibe Coding?",
+      "title": "Vibe Coding Crash-Kurs",
       "color": "#1565C0",
       "lessons": [
         {
-          "id": "vc-m1",
-          "title": "Crash-Kurs: Vibe Coding von A bis Z",
+          "id": "vc-main",
+          "title": "Vibe Coding — Komplette Kursaufzeichnung",
           "type": "video",
           "duration": "60 min",
-          "time_slot": "09:00–13:00 — Vollständige Aufzeichnung",
-          "description": "Der komplette Kurs in einer Aufzeichnung: Was ist Vibe Coding? · Claude.ai & Artifacts · Deployment mit Railway · Eigenes Projekt bauen",
-          "video_file": "vibe_coding_crashkurs.mp4",
-          "content": "09:00 – Was ist Vibe Coding?\nDu beschreibst, was du willst — die KI schreibt den Code. Kein Tippen von Code, Dialog statt Syntax, Idee → Ergebnis in Minuten.\n\nDer Mindset-Shift:\nFrüher: Jahre Python-Erfahrung nötig, ohne Informatik-Studium kein Code, Bugs = stundenlange Recherche.\nHeute: Klare Beschreibungen reichen aus, jeder kann Anwendungen bauen, KI erklärt & repariert Fehler.\n\n09:45 – Claude.ai & Artifacts\nClaude kann: Code schreiben & erklären · Fehler finden & reparieren · Interaktive Web-Apps bauen · Auf Deutsch antworten · Iterativ verfeinern.\nArtifacts: Claude zeigt Code & Ergebnisse direkt als interaktive Vorschau — sofort testbar, ohne Setup.\n\n10:00 – Anatomie eines guten Prompts\nRolle: 'Agiere als erfahrener Web-Entwickler...'\nAufgabe: 'Erstelle eine To-Do-App mit HTML & CSS...'\nDetails: '...mit Speichern-Button, mobilfreundlich...'\nFormat: 'Zeige mir den Code als Artifact.'\n\n11:00 – Deployment & Teilen\nGitHub Pages: Code-Speicher in der Cloud, HTML-Dateien direkt als Website.\nRailway: GitHub-Repo verbinden → automatisches Deployment, HTTPS-URL, Backend-Apps & APIs.\nDocker: Die App als Paket — Image → Container → Registry.\n\n12:00 – Eigenes Projekt bauen\nWorkflow: Idee formulieren → Ersten Prompt schreiben → Code prüfen & testen → Iterieren → Finalisieren.\nIdeen: To-Do-Liste, Budget-Rechner, Rezept-Sammlung, Terminplaner."
-        }
-      ]
-    },
-    {
-      "id": "modul2",
-      "number": 2,
-      "title": "Modul 2: Claude.ai & Artifacts",
-      "color": "#00838F",
-      "lessons": [
-        {
-          "id": "vc-m2-theorie",
-          "title": "Claude als KI-Entwickler",
-          "type": "video",
-          "duration": "15 min",
-          "time_slot": "09:45–10:15 — Theorie",
-          "description": "Was Claude kann · Artifacts-Feature · Claude vs. ChatGPT · Anatomie eines guten Prompts",
+          "time_slot": "09:00–13:00 — 4 Module in einer Aufzeichnung",
+          "description": "Der vollständige Kurs: Was ist Vibe Coding? · Claude.ai & Artifacts · Prompt Engineering · Deployment mit Railway · Eigenes Projekt bauen",
           "video_file": "",
-          "content": "Was Claude kann:\n✓ Code schreiben & erklären\n✓ Fehler finden & reparieren\n✓ Interaktive Web-Apps bauen\n✓ Auf Deutsch antworten\n✓ Komplexe Logik vereinfachen\n✓ Iterativ verfeinern\n\nArtifacts-Feature:\nClaude zeigt Code & Ergebnisse direkt als interaktive Vorschau — sofort testbar, ohne Setup oder Installation.\n\nClaude vs. ChatGPT:\nClaude.ai: Große Kontexte, präzise Antworten, Artifacts für interaktive Vorschauen — ideal für komplexe Apps und langen Dialog.\nChatGPT: Breite Tool-Integration, Plugins, Code Interpreter — ideal für schnelle Snippets und Datenanalyse.\nTipp: Beide Tools ausprobieren — sie ergänzen sich perfekt!\n\nAnatomie eines guten Prompts:\n1. Rolle: 'Agiere als erfahrener Web-Entwickler...'\n2. Aufgabe: konkret & spezifisch — kein Rätseln\n3. Details: Anforderungen direkt im ersten Prompt\n4. Format: 'Zeige mir den Code als Artifact.'"
-        },
-        {
-          "id": "vc-m2-praxis",
-          "title": "Übung: Erster Prompt & Mini-App",
-          "type": "exercise",
-          "duration": "30 min",
-          "time_slot": "10:15–10:45 — Betreute Praxis",
-          "description": "Demo 1: Einfache HTML-Seite · Demo 2: Interaktive Rechner-App · Eigene Übung: Mini-App bauen",
-          "video_file": "",
-          "content": "Demo 1 – Einfache HTML-Seite\nPrompt: \"Erstelle eine einfache Landingpage für einen Bäcker — auf Deutsch.\"\nÖffne claude.ai, gib den Prompt ein und schau dir das Artifact an.\n\nDemo 2 – Interaktive Rechner-App\nPrompt: \"Baue einen BMI-Rechner als interaktive Web-App.\"\nTeste die App direkt im Artifact-Fenster.\n\nDeine Übung – Mini-App\nSuche dir eine Idee aus:\n• Rezeptverwaltung\n• Budget-Tracker\n• Quiz\n• Terminplaner\n• Kontaktformular\n\nSchreibe deinen ersten Prompt nach der RADF-Formel:\nRolle + Aufgabe + Details + Format\n\nTipp: Wenn etwas nicht stimmt, sage einfach was geändert werden soll — 'Mach den Button größer' oder 'Füge eine Suchfunktion hinzu'.\n\nDie Übungsunterlagen finden Sie im Bereich \"Unterlagen & Übungsaufgaben\" unten auf dieser Seite."
-        }
-      ]
-    },
-    {
-      "id": "modul3",
-      "number": 3,
-      "title": "Modul 3: Deployment & Teilen",
-      "color": "#2E7D32",
-      "lessons": [
-        {
-          "id": "vc-m3",
-          "title": "Von der App zum Link in 10 Minuten",
-          "type": "video",
-          "duration": "60 min",
-          "time_slot": "11:00–12:00 — Theorie & Demo",
-          "description": "GitHub Pages · Railway · Docker · Deine App bekommt eine echte URL",
-          "video_file": "",
-          "content": "Option A: GitHub Pages & Railway — Ohne Terminal\n\nGitHub Pages (kostenlos):\n• Code-Speicher (Repository) in der Cloud\n• Jede Datei hat eine eigene URL\n• HTML-Dateien werden direkt als Website angezeigt\n• Versionskontrolle: Änderungen werden gespeichert\n\nRailway (kostenlos bis 5$/Monat Traffic):\n• GitHub-Repo verbinden → Railway deployt automatisch\n• Unterstützt Python, Node.js, Docker & mehr\n• Automatische HTTPS-URL (z.B. meine-app.up.railway.app)\n• Datenbanken (PostgreSQL, Redis) mit einem Klick\n\nOption B: Docker — Die App als Paket\n\nDocker ist wie ein Schiffscontainer für Software:\nAlles was die App braucht (Code, Bibliotheken, Einstellungen) steckt im Container — läuft überall gleich.\n\nImage: Das Rezept / die Vorlage. Claude kann ein Dockerfile schreiben.\nContainer: Der laufende Container ist deine App.\nRegistry: Docker Hub ist wie App Store für Container.\n\nWorkflow: Claude schreibt Dockerfile → docker build → docker run → App läuft\n\nDie Unterlagen mit Schritt-für-Schritt-Anleitung finden Sie im Bereich \"Unterlagen & Übungsaufgaben\" unten auf dieser Seite."
-        }
-      ]
-    },
-    {
-      "id": "modul4",
-      "number": 4,
-      "title": "Modul 4: Eigenes Projekt bauen",
-      "color": "#6A1B9A",
-      "lessons": [
-        {
-          "id": "vc-m4-praxis",
-          "title": "Guided Hands-on: Deine erste App",
-          "type": "project",
-          "duration": "55 min",
-          "time_slot": "12:00–12:55 — Guided Hands-on",
-          "description": "Idee formulieren · Ersten Prompt schreiben · Testen & Iterieren · App finalisieren",
-          "video_file": "",
-          "content": "Der Vibe-Coding-Workflow:\n\n1. Idee formulieren\nWas soll die App können? Für wen? 1 Satz genügt.\nBeispiele: To-Do-Liste, Budget-Rechner, Rezept-Sammlung, Terminplaner\n\n2. Ersten Prompt schreiben\nFormel: Rolle + Aufgabe + Details + Format\nBeispiel: 'Agiere als Web-Entwickler. Erstelle eine To-Do-App mit HTML & CSS, mit Speichern-Button und mobilfreundlichem Design. Zeige mir den Code als Artifact.'\n\n3. Code prüfen & testen\nArtifact öffnen, klicken, Fehler notieren.\n\n4. Iterieren\nSage: 'Ändere X, füge Y hinzu, repariere Z'\n\n5. Finalisieren\nSpeichern, teilen, stolz sein!\n\nDos & Don'ts:\n✓ Konkret beschreiben, was man sehen will\n✓ Schritt für Schritt vorgehen\n✓ Fehlertext direkt in Claude einfügen\n✓ Einfach ausprobieren & iterieren\n✓ Die KI als Kollegen behandeln\n\n✗ Zu vage prompten: 'Mach was Cooles'\n✗ Alles auf einmal verlangen\n✗ Fehler ignorieren ohne KI zu fragen\n✗ Nach 1 Versuch aufgeben\n\nDie Übungsunterlagen finden Sie im Bereich \"Unterlagen & Übungsaufgaben\" unten auf dieser Seite."
-        },
-        {
-          "id": "vc-abschluss",
-          "title": "Abschluss & Nächste Schritte",
-          "type": "ceremony",
-          "duration": "5 min",
-          "time_slot": "12:55–13:00 — Abschluss",
-          "description": "Herzlichen Glückwunsch! Du hast die Grundlagen des Vibe Codings gemeistert.",
-          "video_file": "",
-          "content": "Herzlichen Glückwunsch!\nDu hast die Grundlagen des Vibe Codings gemeistert.\n\nDeine nächsten Schritte:\n\nclaude.ai\nTäglich üben — 5 Prompts pro Tag\n\nGitHub & Railway\nTrial starten & eigene Projekte bauen\n\nNächste Level\nHTML/CSS Grundlagen, JavaScript Basics\n\nCommunity & Coding 2.0 UG\nWeiterführende Kurse & Austausch\nhttps://www.coding-2-0.de"
+          "video_url": "https://www.youtube.com/embed/hd1tCq3XxHI",
+          "content": "Modul 1 — Was ist Vibe Coding? (09:00–09:45)\n\"Du beschreibst, was du willst — die KI schreibt den Code.\"\n\nKein Tippen von Code, Dialog statt Syntax, Idee → Ergebnis in Minuten.\n\nDer Mindset-Shift:\nFrüher: Jahre Python-Erfahrung nötig, Bugs = stundenlange Recherche, Ideen bleiben Ideen.\nHeute: Klare Beschreibungen reichen aus, KI erklärt & repariert Fehler, von der Idee zum Prototyp in Stunden.\n\n---\n\nModul 2 — Claude.ai & Artifacts (09:45–10:45)\nWas Claude kann: Code schreiben & erklären · Fehler finden & reparieren · Interaktive Web-Apps bauen · Auf Deutsch antworten · Iterativ verfeinern.\n\nArtifacts: Claude zeigt Code & Ergebnisse direkt als interaktive Vorschau — sofort testbar, ohne Setup.\n\nAnatomie eines guten Prompts:\n• Rolle: \"Agiere als erfahrener Web-Entwickler...\"\n• Aufgabe: konkret & spezifisch — kein Rätseln\n• Details: Anforderungen direkt im ersten Prompt\n• Format: \"Zeige mir den Code als Artifact.\"\n\nLive-Demos:\n1. Einfache HTML-Landingpage für einen Bäcker\n2. Interaktiver BMI-Rechner als Web-App\n3. Eigene Mini-App: Rezeptverwaltung, Budget-Tracker, Quiz …\n\n---\n\nModul 3 — Deployment & Teilen (11:00–12:00)\nGitHub Pages (kostenlos): Code-Speicher in der Cloud, HTML-Dateien direkt als Website, Versionskontrolle.\n\nRailway: GitHub-Repo verbinden → automatisches Deployment, HTTPS-URL, Backend-Apps & APIs, kostenlos für kleine Projekte.\n\nDocker: Die App als Paket — Image → Container → Registry.\nWorkflow: Claude schreibt Dockerfile → docker build → docker run → App läuft.\n\n---\n\nModul 4 — Eigenes Projekt bauen (12:00–13:00)\nDer Vibe-Coding-Workflow:\n1. Idee formulieren — Was soll die App können? 1 Satz genügt.\n2. Ersten Prompt schreiben — Rolle + Aufgabe + Details + Format\n3. Code prüfen & testen — Artifact öffnen, klicken, Fehler notieren\n4. Iterieren — \"Ändere X, füge Y hinzu, repariere Z\"\n5. Finalisieren — Speichern, teilen, stolz sein!\n\nDos & Don'ts:\n✓ Konkret beschreiben · Schritt für Schritt · Fehlertext direkt einfügen · Iterieren\n✗ Zu vage prompten · Alles auf einmal · Nach 1 Versuch aufgeben\n\nProjektideen: To-Do-Liste · Budget-Rechner · Rezept-Sammlung · Terminplaner\n\n---\n\nDie Kursunterlagen (Folien, Cheat-Sheet, Architektur-Diagramm) findest du im Bereich \"Unterlagen & Übungsaufgaben\" unten auf dieser Seite."
         }
       ]
     }
